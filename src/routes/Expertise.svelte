@@ -48,16 +48,22 @@
   <div class="mx-auto max-w-7xl px-6 md:px-12">
     <div use:reveal class="mb-14 grid grid-cols-1 gap-6 lg:grid-cols-12">
       <div class="lg:col-span-4">
-        <div class="flex items-center gap-3 font-mono text-xs tracking-[0.22em] text-[#3b82f6] uppercase">
+        <div
+          class="flex items-center gap-3 font-mono text-xs tracking-[0.22em] text-[#3b82f6] uppercase"
+        >
           <span>03</span>
           <span class="h-px w-6 bg-[#3b82f6]"></span>
           <span>Core Craft</span>
         </div>
-        <h2 class="mt-3 font-sans text-4xl font-bold tracking-tight text-[#f4f2ed] md:text-5xl">
+        <h2
+          class="mt-3 font-sans text-4xl font-bold tracking-tight text-[#f4f2ed] md:text-5xl"
+        >
           Technical <span class="text-[#3b82f6]">Expertise</span>
         </h2>
       </div>
-      <p class="self-end text-base leading-relaxed text-slate-400 lg:col-span-6 lg:col-start-7">
+      <p
+        class="self-end text-base leading-relaxed text-slate-400 lg:col-span-6 lg:col-start-7"
+      >
         Every system is engineered from first principles &mdash; balancing
         cryptographic safety, clean domain boundaries, and expressive frontend
         polish. Click any discipline to inspect the stack.
@@ -71,7 +77,6 @@
           <button
             type="button"
             onclick={() => toggle(idx)}
-            data-cursor="OPEN"
             class="group flex w-full items-center justify-between py-7 text-left transition-colors duration-300 md:py-9"
           >
             <div class="flex items-baseline gap-5 md:gap-10">
@@ -102,14 +107,23 @@
           </button>
 
           {#if isOpen}
-            <div transition:slide={{ duration: 280 }} class="pb-8 pl-9 md:pl-16">
+            <div
+              transition:slide={{ duration: 280 }}
+              class="pb-8 pl-9 md:pl-16"
+            >
               <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
-                <p class="text-base leading-relaxed text-slate-300 md:col-span-7">
+                <p
+                  class="text-base leading-relaxed text-slate-300 md:col-span-7"
+                >
                   {item.summary}
                 </p>
-                <div class="flex flex-wrap items-start gap-2 md:col-span-5 md:justify-end">
+                <div
+                  class="flex flex-wrap items-start gap-2 md:col-span-5 md:justify-end"
+                >
                   {#each item.stack as tag}
-                    <span class="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 font-mono text-xs text-slate-200">
+                    <span
+                      class="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 font-mono text-xs text-slate-200"
+                    >
                       {tag}
                     </span>
                   {/each}

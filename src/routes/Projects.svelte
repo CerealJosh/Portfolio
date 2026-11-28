@@ -95,7 +95,7 @@
   let filteredProjects = $derived(
     activeFilter === "All"
       ? projects
-      : projects.filter((p) => p.filter === activeFilter)
+      : projects.filter((p) => p.filter === activeFilter),
   );
 
   function openModal(project: Project) {
@@ -137,12 +137,16 @@
       class="mb-14 flex flex-col justify-between gap-8 border-b border-white/10 pb-10 md:flex-row md:items-end"
     >
       <div>
-        <div class="mb-3 flex items-center gap-3 font-mono text-xs tracking-[0.22em] text-[#3b82f6] uppercase">
+        <div
+          class="mb-3 flex items-center gap-3 font-mono text-xs tracking-[0.22em] text-[#3b82f6] uppercase"
+        >
           <span>02</span>
           <span class="h-px w-6 bg-[#3b82f6]"></span>
           <span>Selected Work</span>
         </div>
-        <h2 class="font-sans text-4xl font-bold tracking-tight text-[#f4f2ed] md:text-6xl">
+        <h2
+          class="font-sans text-4xl font-bold tracking-tight text-[#f4f2ed] md:text-6xl"
+        >
           Featured <span class="text-[#3b82f6]">Case Studies</span>
         </h2>
       </div>
@@ -174,7 +178,6 @@
           <button
             type="button"
             onclick={() => openModal(project)}
-            data-cursor="VIEW"
             class="group block w-full text-left transition-transform duration-300 ease-out hover:-translate-y-1.5 will-change-transform"
           >
             <div
@@ -197,11 +200,15 @@
                 <div
                   class="flex h-full w-full flex-col overflow-hidden rounded-xl border border-white/15 bg-[#12141c] shadow-2xl transition-transform duration-500 ease-out group-hover:scale-[1.02] will-change-transform"
                 >
-                  <div class="flex items-center gap-1.5 border-b border-white/10 bg-[#181b24] px-3 py-2">
+                  <div
+                    class="flex items-center gap-1.5 border-b border-white/10 bg-[#181b24] px-3 py-2"
+                  >
                     <span class="h-2 w-2 rounded-full bg-rose-400/70"></span>
                     <span class="h-2 w-2 rounded-full bg-amber-400/70"></span>
                     <span class="h-2 w-2 rounded-full bg-emerald-400/70"></span>
-                    <span class="ml-2 font-mono text-[9px] text-slate-500">kinsysgrills.com</span>
+                    <span class="ml-2 font-mono text-[9px] text-slate-500"
+                      >kinsysgrills.com</span
+                    >
                   </div>
                   <div class="flex-1 overflow-hidden bg-[#faf6f0]">
                     <img
@@ -227,11 +234,17 @@
               {/if}
 
               <!-- Top Badges -->
-              <div class="absolute top-4 left-4 right-4 flex items-center justify-between">
-                <span class="rounded-full border border-white/15 bg-[#07080b]/85 px-3 py-1 font-mono text-[11px] tracking-widest text-slate-200">
+              <div
+                class="absolute top-4 left-4 right-4 flex items-center justify-between"
+              >
+                <span
+                  class="rounded-full border border-white/15 bg-[#07080b]/85 px-3 py-1 font-mono text-[11px] tracking-widest text-slate-200"
+                >
                   {project.code} &middot; {project.year}
                 </span>
-                <span class="rounded-full border border-[#3b82f6]/40 bg-[#0d1629]/90 px-3 py-1 font-mono text-[11px] tracking-wider text-blue-300 uppercase">
+                <span
+                  class="rounded-full border border-[#3b82f6]/40 bg-[#0d1629]/90 px-3 py-1 font-mono text-[11px] tracking-wider text-blue-300 uppercase"
+                >
                   {project.category}
                 </span>
               </div>
@@ -239,23 +252,31 @@
 
             <div class="mt-5 flex items-start justify-between gap-4 px-1">
               <div>
-                <h3 class="font-sans text-2xl font-bold tracking-tight text-[#f4f2ed] transition-colors duration-300 group-hover:text-[#3b82f6] md:text-3xl">
+                <h3
+                  class="font-sans text-2xl font-bold tracking-tight text-[#f4f2ed] transition-colors duration-300 group-hover:text-[#3b82f6] md:text-3xl"
+                >
                   {project.title}
                 </h3>
-                <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-400">
+                <p
+                  class="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-400"
+                >
                   {project.description}
                 </p>
               </div>
               <span
                 class="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-slate-300 transition-all duration-300 group-hover:border-[#3b82f6] group-hover:bg-[#3b82f6] group-hover:text-white"
               >
-                <i class="fa-solid fa-arrow-right -rotate-45 text-xs transition-transform duration-300 group-hover:rotate-0"></i>
+                <i
+                  class="fa-solid fa-arrow-right -rotate-45 text-xs transition-transform duration-300 group-hover:rotate-0"
+                ></i>
               </span>
             </div>
 
             <div class="mt-4 flex flex-wrap gap-2 px-1">
               {#each project.techStack as tech}
-                <span class="font-mono text-[11px] tracking-wide text-slate-500">
+                <span
+                  class="font-mono text-[11px] tracking-wide text-slate-500"
+                >
                   #{tech}
                 </span>
               {/each}
@@ -287,7 +308,8 @@
         <img
           src={selectedProject.image}
           alt={selectedProject.title}
-          class="max-h-full max-w-full rounded-xl object-contain shadow-2xl {selectedProject.frame === 'diagram'
+          class="max-h-full max-w-full rounded-xl object-contain shadow-2xl {selectedProject.frame ===
+          'diagram'
             ? 'bg-[#f8fafc] p-3'
             : ''}"
         />
@@ -303,12 +325,18 @@
       </div>
 
       <div class="flex flex-col gap-6 p-6 md:p-10">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5"
+        >
           <div>
-            <span class="font-mono text-xs tracking-[0.2em] text-[#3b82f6] uppercase">
+            <span
+              class="font-mono text-xs tracking-[0.2em] text-[#3b82f6] uppercase"
+            >
               Case Study {selectedProject.code} &mdash; {selectedProject.category}
             </span>
-            <h3 class="mt-2 font-sans text-3xl font-bold text-[#f4f2ed] md:text-5xl">
+            <h3
+              class="mt-2 font-sans text-3xl font-bold text-[#f4f2ed] md:text-5xl"
+            >
               {selectedProject.title}
             </h3>
           </div>
@@ -319,7 +347,9 @@
 
         <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
           <div>
-            <h4 class="font-mono text-xs tracking-[0.18em] text-slate-500 uppercase">
+            <h4
+              class="font-mono text-xs tracking-[0.18em] text-slate-500 uppercase"
+            >
               Overview
             </h4>
             <p class="mt-2.5 text-base leading-relaxed text-slate-300">
@@ -327,7 +357,9 @@
             </p>
           </div>
           <div>
-            <h4 class="font-mono text-xs tracking-[0.18em] text-slate-500 uppercase">
+            <h4
+              class="font-mono text-xs tracking-[0.18em] text-slate-500 uppercase"
+            >
               System Architecture
             </h4>
             <p class="mt-2.5 text-base leading-relaxed text-slate-300">
@@ -336,10 +368,14 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6"
+        >
           <div class="flex flex-wrap gap-2">
             {#each selectedProject.techStack as tech}
-              <span class="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 font-mono text-xs text-slate-200">
+              <span
+                class="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 font-mono text-xs text-slate-200"
+              >
                 {tech}
               </span>
             {/each}
