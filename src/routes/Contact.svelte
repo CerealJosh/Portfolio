@@ -9,7 +9,7 @@
     e.preventDefault();
     const subject = encodeURIComponent("Portfolio Inquiry / New Idea");
     const body = encodeURIComponent(
-      `Sender Email: ${email}\n\nProject/Idea Description:\n${idea}`
+      `Sender Email: ${email}\n\nProject/Idea Description:\n${idea}`,
     );
     window.location.href = `mailto:onujoshua@outlook.com?subject=${subject}&body=${body}`;
   }
@@ -33,18 +33,20 @@
       <!-- Left Editorial CTA -->
       <div class="flex flex-col justify-between lg:col-span-6">
         <div>
-          <div class="flex items-center gap-3 font-mono text-xs tracking-[0.22em] text-[#3b82f6] uppercase">
+          <div
+            class="flex items-center gap-3 font-mono text-xs tracking-[0.22em] text-[#3b82f6] uppercase"
+          >
             <span>05</span>
             <span class="h-px w-6 bg-[#3b82f6]"></span>
             <span>Get in Touch</span>
           </div>
 
-          <h2 class="mt-5 font-sans text-4xl leading-[1.02] font-bold tracking-tight text-[#f4f2ed] md:text-6xl">
+          <h2
+            class="mt-5 font-sans text-4xl leading-[1.02] font-bold tracking-tight text-[#f4f2ed] md:text-6xl"
+          >
             Have a vision?
             <br />
-            <span class="text-[#3b82f6]">
-              Let&rsquo;s build
-            </span>
+            <span class="text-[#3b82f6]"> Let&rsquo;s build </span>
             it together.
           </h2>
         </div>
@@ -82,7 +84,9 @@
             </button>
           </div>
 
-          <span class="font-mono text-xs tracking-[0.16em] text-slate-500 uppercase">
+          <span
+            class="font-mono text-xs tracking-[0.16em] text-slate-500 uppercase"
+          >
             Lugbe, FCT &middot; Abuja, Nigeria
           </span>
         </div>
@@ -130,9 +134,6 @@
         </div>
 
         <div class="flex items-center justify-between pt-2">
-          <span class="font-mono text-[11px] text-slate-500">
-            Opens your default mail client
-          </span>
           <button
             type="submit"
             use:magnetic={{ strength: 0.25 }}
@@ -140,7 +141,9 @@
             class="group inline-flex items-center gap-3 rounded-full bg-[#3b82f6] px-7 py-3.5 text-sm font-semibold tracking-wide text-white transition-colors duration-300 hover:bg-[#f4f2ed] hover:text-[#07080b]"
           >
             <span>Send Inquiry</span>
-            <i class="fa-solid fa-arrow-right transition-transform duration-300 group-hover:translate-x-1"></i>
+            <i
+              class="fa-solid fa-arrow-right transition-transform duration-300 group-hover:translate-x-1"
+            ></i>
           </button>
         </div>
       </form>
