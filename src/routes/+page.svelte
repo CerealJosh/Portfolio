@@ -1,38 +1,28 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { fade, fly } from "svelte/transition";
   import Hero from "./Hero.svelte";
   import Projects from "./Projects.svelte";
   import Expertise from "./Expertise.svelte";
   import Experience from "./Experience.svelte";
   import Contact from "./Contact.svelte";
 
-  let isLoading = $state(true);
-  let progress = $state(0);
+  let isCurtainOpening = $state(false);
+  let showLoader = $state(true);
 
   onMount(() => {
-    const start = performance.now();
-    const duration = 1100;
-    let rafId = 0;
+    // Wait a brief beat for first paint, then part the curtain smoothly
+    const openTimer = setTimeout(() => {
+      isCurtainOpening = true;
+    }, 520);
 
-    const step = (now: number) => {
-      const elapsed = now - start;
-      const ratio = Math.min(elapsed / duration, 1);
-      // Ease out cubic
-      const eased = 1 - Math.pow(1 - ratio, 3);
-      progress = Math.round(eased * 100);
+    const removeTimer = setTimeout(() => {
+      showLoader = false;
+    }, 1150);
 
-      if (ratio < 1) {
-        rafId = requestAnimationFrame(step);
-      } else {
-        setTimeout(() => {
-          isLoading = false;
-        }, 180);
-      }
+    return () => {
+      clearTimeout(openTimer);
+      clearTimeout(removeTimer);
     };
-
-    rafId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(rafId);
   });
 </script>
 
@@ -44,41 +34,58 @@
   />
 </svelte:head>
 
-{#if isLoading}
+{#if showLoader}
   <div
-    out:fade={{ duration: 550 }}
-    class="fixed inset-0 z-[100] flex flex-col justify-between bg-[#07080b] px-6 py-8 md:px-14 md:py-12"
+    class="pointer-events-none fixed inset-0 z-[100] flex flex-col"
+    aria-hidden="true"
   >
-    <div class="flex items-center justify-between font-mono text-xs tracking-[0.22em] text-slate-400 uppercase">
-      <span>Joshua Onu &mdash; Portfolio</span>
-      <span>Ed. 2026</span>
-    </div>
+    <!-- Top Curtain -->
+    <div
+      class="flex-1 bg-[#07080b] transition-transform duration-700 ease-[cubic-bezier(0.77,0,0.175,1)] will-change-transform {isCurtainOpening
+        ? '-translate-y-full'
+        : 'translate-y-0'}"
+    ></div>
 
-    <div class="flex flex-col gap-4">
-      <div class="overflow-hidden">
-        <p
-          in:fly={{ y: 24, duration: 500 }}
-          class="font-sans text-4xl font-bold tracking-tight text-[#f4f2ed] md:text-6xl"
-        >
-          Engineering precision,
-          <span class="text-[#3b82f6]">crafted</span> for scale.
-        </p>
-      </div>
-      <div class="h-px w-full bg-white/10 overflow-hidden">
-        <div
-          class="h-full bg-[#3b82f6] transition-all duration-75"
-          style="width: {progress}%"
-        ></div>
-      </div>
-    </div>
+    <!-- Bottom Curtain -->
+    <div
+      class="flex-1 bg-[#07080b] transition-transform duration-700 ease-[cubic-bezier(0.77,0,0.175,1)] will-change-transform {isCurtainOpening
+        ? 'translate-y-full'
+        : 'translate-y-0'}"
+    ></div>
 
-    <div class="flex items-end justify-between">
-      <span class="font-mono text-xs tracking-[0.2em] text-slate-500 uppercase">
-        Loading WebGL &amp; Assets
-      </span>
-      <span class="font-mono text-4xl font-light tabular-nums text-[#f4f2ed] md:text-6xl">
-        {String(progress).padStart(2, "0")}%
-      </span>
+    <!-- Center Orbital Monogram -->
+    <div
+      class="absolute inset-0 flex items-center justify-center transition-all duration-400 ease-out {isCurtainOpening
+        ? 'scale-90 opacity-0'
+        : 'scale-100 opacity-100'}"
+    >
+      <div class="relative flex h-28 w-28 items-center justify-center">
+        <!-- Spinning cobalt arc -->
+        <svg class="absolute inset-0 h-full w-full -rotate-90 animate-spin-slow" viewBox="0 0 100 100">
+          <circle
+            cx="50"
+            cy="50"
+            r="46"
+            fill="none"
+            stroke="rgba(255,255,255,0.08)"
+            stroke-width="1.5"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="46"
+            fill="none"
+            stroke="#3b82f6"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-dasharray="90 200"
+          />
+        </svg>
+
+        <span class="font-sans text-3xl font-bold tracking-tight text-[#f4f2ed]">
+          JO<span class="text-[#3b82f6]">.</span>
+        </span>
+      </div>
     </div>
   </div>
 {/if}
@@ -90,3 +97,17 @@
   <Experience />
   <Contact />
 </div>
+
+<style>
+  @keyframes spin-slow {
+    from {
+      transform: rotate(-90deg);
+    }
+    to {
+      transform: rotate(270deg);
+    }
+  }
+  .animate-spin-slow {
+    animation: spin-slow 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+</style>

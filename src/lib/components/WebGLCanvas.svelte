@@ -1,11 +1,16 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import * as THREE from "three";
 
   let canvasEl: HTMLCanvasElement;
 
   onMount(() => {
     if (!canvasEl) return;
+
+    let disposed = false;
+    let cleanupFn: (() => void) | undefined;
+
+    import("three").then((THREE) => {
+      if (disposed || !canvasEl) return;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
@@ -139,18 +144,24 @@
       rafId = requestAnimationFrame(animate);
     };
 
-    rafId = requestAnimationFrame(animate);
+      rafId = requestAnimationFrame(animate);
+
+      cleanupFn = () => {
+        cancelAnimationFrame(rafId);
+        window.removeEventListener("mousemove", onPointerMove);
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onResize);
+        geo.dispose();
+        wireMat.dispose();
+        pGeo.dispose();
+        pMat.dispose();
+        renderer.dispose();
+      };
+    });
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("mousemove", onPointerMove);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
-      geo.dispose();
-      wireMat.dispose();
-      pGeo.dispose();
-      pMat.dispose();
-      renderer.dispose();
+      disposed = true;
+      cleanupFn?.();
     };
   });
 </script>
