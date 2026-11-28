@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { base } from "$app/paths";
-  import headShot from "$lib/images/head-shot.jpg";
+  import headShot from "$lib/images/head-shot.webp";
   import { magnetic } from "$lib/actions/motion";
 
   const titles = [
@@ -154,6 +154,8 @@
           <img
             src={headShot}
             alt="Joshua Onu"
+            fetchpriority="high"
+            decoding="async"
             class="h-full w-full object-cover grayscale-[15%] transition-all duration-500 group-hover:scale-105 group-hover:grayscale-0"
           />
           <div

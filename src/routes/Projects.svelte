@@ -1,9 +1,9 @@
 <script lang="ts">
   import { fade, scale } from "svelte/transition";
-  import img2 from "$lib/images/project.png";
-  import img1 from "$lib/images/wahya.png";
-  import img3 from "$lib/images/my-savings.png";
-  import img4 from "$lib/images/kinsy.png";
+  import img2 from "$lib/images/project.webp";
+  import img1 from "$lib/images/wahya.webp";
+  import img3 from "$lib/images/my-savings.webp";
+  import img4 from "$lib/images/kinsy.webp";
   import { reveal } from "$lib/actions/motion";
 
   interface Project {
