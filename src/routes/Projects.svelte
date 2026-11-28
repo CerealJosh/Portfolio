@@ -181,15 +181,15 @@
               class="relative flex aspect-[16/11] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br {project.stageBg} p-6 pt-14 md:p-8 md:pt-16"
             >
               {#if project.frame === "mobile"}
-                <!-- Crisp mobile device showcase so portrait screens are never cropped -->
+                <!-- Crisp mobile device showcase with explicit aspect ratio so it never collapses -->
                 <div
-                  class="relative h-full max-h-[290px] overflow-hidden rounded-[22px] border-2 border-white/15 bg-[#07080b] p-1 shadow-2xl transition-transform duration-500 ease-out group-hover:scale-[1.03] will-change-transform"
+                  class="relative aspect-[9/19] h-full max-h-[290px] overflow-hidden rounded-[22px] border-2 border-white/15 bg-[#07080b] p-1 shadow-2xl transition-transform duration-500 ease-out group-hover:scale-[1.03] will-change-transform"
                 >
                   <img
                     src={project.image}
                     alt={project.title}
                     decoding="async"
-                    class="h-full w-auto rounded-[16px] object-contain"
+                    class="h-full w-full rounded-[16px] object-contain"
                   />
                 </div>
               {:else if project.frame === "web"}
