@@ -146,7 +146,6 @@
       <div
         onmousemove={handlePortraitMove}
         onmouseleave={resetPortraitTilt}
-        data-cursor="3D"
         class="group relative w-full max-w-[320px] rounded-2xl border border-white/10 bg-[#0d1017]/80 p-3 backdrop-blur-xl transition-transform duration-200 ease-out"
         style="transform: perspective(900px) rotateX({tiltX}deg) rotateY({tiltY}deg);"
       >
