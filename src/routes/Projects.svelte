@@ -1,229 +1,368 @@
-<script>
+<script lang="ts">
+  import { fade, scale } from "svelte/transition";
   import img2 from "$lib/images/project.png";
   import img1 from "$lib/images/wahya.png";
   import img3 from "$lib/images/my-savings.png";
   import img4 from "$lib/images/kinsy.png";
+  import { reveal } from "$lib/actions/motion";
 
-  /** @type {HTMLDivElement} */
-  let carousel;
-  const scrollAmount = 600;
-
-  function scrollRight() {
-    if (carousel) {
-      carousel.scrollBy({ left: scrollAmount, behavior: "smooth" });
-    }
+  interface Project {
+    id: number;
+    code: string;
+    title: string;
+    category: string;
+    filter: "Fintech" | "Web" | "IoT & ML";
+    frame: "mobile" | "web" | "diagram";
+    stageBg: string;
+    year: string;
+    image: string;
+    description: string;
+    architecture: string;
+    techStack: string[];
   }
 
-  function scrollLeft() {
-    if (carousel) {
-      carousel.scrollBy({ left: -scrollAmount, behavior: "smooth" });
-    }
-  }
-
-  const projects = [
+  const projects: Project[] = [
     {
       id: 1,
+      code: "01",
       title: "WahyaPay",
       category: "Fintech Platform",
+      filter: "Fintech",
+      frame: "mobile",
+      stageBg: "from-[#1e1538] via-[#131126] to-[#0a0c14]",
+      year: "2025",
       image: img1,
       description:
         "A comprehensive fintech platform designed to streamline peer-to-peer transactions, providing bank-grade security and sub-second payment finality across integrated banking endpoints.",
+      architecture:
+        "Event-driven ledger pipeline with idempotent transaction webhooks, Redis-backed rate limiting, and encrypted mobile-to-API session handshakes.",
       techStack: ["Node.js", "React Native", "PostgreSQL", "Redis"],
     },
     {
       id: 2,
+      code: "02",
       title: "MySavings",
       category: "Financial Savings",
+      filter: "Fintech",
+      frame: "mobile",
+      stageBg: "from-[#111c3a] via-[#0e1529] to-[#090c14]",
+      year: "2025",
       image: img3,
       description:
         "A collaborative financial savings application empowering local cooperatives to pool funds safely, track individual contribution metrics, and automate rotational payouts.",
+      architecture:
+        "ACID-compliant rotational payout scheduler built on Spring Boot and MySQL with role-based cooperative governance and audit trails.",
       techStack: ["Spring Boot", "Java", "MySQL", "TailwindCSS"],
     },
     {
       id: 3,
-      title: "Kinsy's Fries & Grills",
+      code: "03",
+      title: "Kinsy\u2019s Fries & Grills",
       category: "Restaurant Website",
+      filter: "Web",
+      frame: "web",
+      stageBg: "from-[#261614] via-[#171012] to-[#0b0c10]",
+      year: "2026",
       image: img4,
       description:
-        "A vibrant and modern restaurant website for Kinsy's Fries & Grills, Abuja's favorite spot for mouth-watering grills and shawarma. Designed to showcase their bold flavors and offer a seamless menu exploration experience.",
+        "A vibrant and modern restaurant website for Kinsy\u2019s Fries & Grills, Abuja\u2019s favorite spot for mouth-watering grills and shawarma. Designed to showcase bold flavors and offer a seamless menu exploration experience.",
+      architecture:
+        "SSR-optimized Next.js storefront with interactive menu filtering, responsive asset delivery, and streamlined order routing.",
       techStack: ["Next.js", "TailwindCSS", "Node.js"],
     },
     {
       id: 4,
+      code: "04",
       title: "Fire Outbreak Classification",
       category: "IoT & Machine Learning",
+      filter: "IoT & ML",
+      frame: "diagram",
+      stageBg: "from-[#122229] via-[#0d161d] to-[#090c12]",
+      year: "2024",
       image: img2,
       description:
         "An advanced machine learning system deployed on IoT edge devices tailored to detect, classify, and instantly alert stakeholders about potential fire hazards in structured environments.",
+      architecture:
+        "Lightweight TensorFlow inference model paired with C# edge telemetry ingestion and real-time multi-channel hazard dispatch.",
       techStack: ["Python", "TensorFlow", "C#", "IoT"],
     },
   ];
 
-  /** @type {any} */
-  let selectedProject = null;
-  let isModalOpen = false;
+  const filters = ["All", "Fintech", "Web", "IoT & ML"] as const;
+  let activeFilter = $state<(typeof filters)[number]>("All");
+  let selectedProject = $state<Project | null>(null);
 
-  /** @param {any} project */
-  function openModal(project) {
+  let filteredProjects = $derived(
+    activeFilter === "All"
+      ? projects
+      : projects.filter((p) => p.filter === activeFilter)
+  );
+
+  function openModal(project: Project) {
     selectedProject = project;
-    isModalOpen = true;
     if (typeof document !== "undefined") {
       document.body.style.overflow = "hidden";
     }
   }
 
   function closeModal() {
-    isModalOpen = false;
-    setTimeout(() => {
-      selectedProject = null;
-    }, 300);
+    selectedProject = null;
     if (typeof document !== "undefined") {
       document.body.style.overflow = "";
     }
   }
+
+  function stepModal(dir: 1 | -1) {
+    if (!selectedProject) return;
+    const idx = projects.findIndex((p) => p.id === selectedProject!.id);
+    const next = (idx + dir + projects.length) % projects.length;
+    selectedProject = projects[next];
+  }
+
+  function handleKeydown(e: KeyboardEvent) {
+    if (!selectedProject) return;
+    if (e.key === "Escape") closeModal();
+    if (e.key === "ArrowRight") stepModal(1);
+    if (e.key === "ArrowLeft") stepModal(-1);
+  }
 </script>
 
-<section
-  id="projects"
-  class="flex flex-col w-full bg-[#040a0f]/80 backdrop-blur-lg py-20 lg:py-32"
->
-  <div class="flex flex-col md:flex-row w-full px-8 lg:px-32 mb-8 lg:mb-16">
-    <div
-      class="w-full md:w-48 lg:w-11 lg:pr-36 justify-self-start font-semibold flex flex-col mb-4 md:mb-0"
-    >
-      <span class="text-xl lg:text-2xl">2026</span>
-    </div>
-    <div class="flex flex-col">
-      <span class="text-4xl lg:text-5xl font-semibold">Selected Work</span>
-    </div>
-  </div>
+<svelte:window onkeydown={handleKeydown} />
 
-  <div class="flex flex-row w-full relative group">
+<section id="projects" class="relative py-24 md:py-36">
+  <div class="mx-auto max-w-7xl px-6 md:px-12">
+    <!-- Section Header -->
     <div
-      class="flex flex-row absolute left-0 opacity-0 group-hover:opacity-100 transition-opacity moveBtn top-0 z-10 bg-gradient-to-r from-black/80 lg:from-black/50 to-transparent p-4 h-full items-center pointer-events-none"
+      use:reveal
+      class="mb-14 flex flex-col justify-between gap-8 border-b border-white/10 pb-10 md:flex-row md:items-end"
     >
-      <button
-        on:click={scrollLeft}
-        class="pl-4 lg:pl-8 pointer-events-auto hover:text-blue-500 transition-colors"
-        aria-label="Scroll left"
-        ><i class="fa-solid fa-arrow-left text-2xl lg:text-4xl"></i></button
-      >
-    </div>
-
-    <div
-      bind:this={carousel}
-      class="flex flex-row overflow-x-auto snap-x snap-mandatory scroll-smooth w-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pb-8 pt-4 px-8 lg:px-32 gap-6 lg:gap-12"
-    >
-      {#each projects as project}
-        <!-- svelte-ignore a11y-click-events-have-key-events -->
-        <!-- svelte-ignore a11y-no-static-element-interactions -->
-        <div
-          class="flex flex-col snap-center shrink-0 group/item cursor-pointer"
-          on:click={() => openModal(project)}
-        >
-          <div
-            class="w-[82vw] md:w-[60vw] lg:w-[40vw] aspect-3/2 imgbox relative overflow-hidden rounded-xl"
-          >
-            <img
-              src={project.image}
-              alt={project.title}
-              class="img w-full h-full object-contain transition-transform duration-700 group-hover/item:scale-105"
-            />
-            <div
-              class="absolute inset-0 bg-black/20 group-hover/item:bg-black/0 transition-colors duration-500"
-            ></div>
-            <button
-              aria-label="View Project"
-              class="absolute bottom-5 right-5 shadow-xl opacity-0 group-hover/item:opacity-100 transition-all duration-300 translate-y-4 group-hover/item:translate-y-0 flex items-center justify-center w-12 h-12 border-2 border-blue-500 rounded-full bg-[#040a0f] text-blue-500 hover:bg-blue-500 hover:text-white"
-            >
-              <i class="fa-solid fa-arrow-right text-lg"></i>
-            </button>
-          </div>
-          <div class="pt-6">
-            <span
-              class="text-xs lg:text-sm text-slate-400 font-semibold uppercase tracking-widest"
-              >{project.category}</span
-            >
-            <p
-              class="text-2xl lg:text-3xl font-bold mt-2 tracking-tight group-hover/item:text-blue-500 transition-colors"
-            >
-              {project.title}
-            </p>
-          </div>
+      <div>
+        <div class="mb-3 flex items-center gap-3 font-mono text-xs tracking-[0.22em] text-[#3b82f6] uppercase">
+          <span>02</span>
+          <span class="h-px w-6 bg-[#3b82f6]"></span>
+          <span>Selected Work</span>
         </div>
-      {/each}
+        <h2 class="font-sans text-4xl font-bold tracking-tight text-[#f4f2ed] md:text-6xl">
+          Featured <span class="text-[#3b82f6]">Case Studies</span>
+        </h2>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="flex flex-wrap gap-2">
+        {#each filters as f}
+          <button
+            type="button"
+            onclick={() => (activeFilter = f)}
+            class="rounded-full border px-4 py-2 font-mono text-xs tracking-wider uppercase transition-all duration-300 {activeFilter ===
+            f
+              ? 'border-[#3b82f6] bg-[#3b82f6] text-white'
+              : 'border-white/15 bg-white/[0.02] text-slate-400 hover:border-white/30 hover:text-white'}"
+          >
+            {f}
+          </button>
+        {/each}
+      </div>
     </div>
 
-    <div
-      class="flex flex-row absolute right-0 opacity-0 group-hover:opacity-100 transition-opacity moveBtn top-0 z-10 bg-gradient-to-l from-black/80 lg:from-black/50 to-transparent p-4 h-full items-center pointer-events-none"
-    >
-      <button
-        on:click={scrollRight}
-        class="pr-4 lg:pr-8 pointer-events-auto hover:text-blue-500 transition-colors"
-        aria-label="Scroll right"
-        ><i class="fa-solid fa-arrow-right text-2xl lg:text-4xl"></i></button
-      >
+    <!-- Asymmetric Editorial Grid -->
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-12">
+      {#each filteredProjects as project, i (project.id)}
+        <article
+          use:reveal={{ delay: i * 80 }}
+          class={i % 2 === 1 ? "md:mt-16" : ""}
+        >
+          <button
+            type="button"
+            onclick={() => openModal(project)}
+            data-cursor="VIEW"
+            class="group block w-full text-left transition-transform duration-300 ease-out hover:-translate-y-1.5 will-change-transform"
+          >
+            <div
+              class="relative flex aspect-[16/11] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br {project.stageBg} p-6 pt-14 md:p-8 md:pt-16"
+            >
+              {#if project.frame === "mobile"}
+                <!-- Crisp mobile device showcase so portrait screens are never cropped -->
+                <div
+                  class="relative h-full max-h-[290px] overflow-hidden rounded-[22px] border-2 border-white/15 bg-[#07080b] p-1 shadow-2xl transition-transform duration-500 ease-out group-hover:scale-[1.03] will-change-transform"
+                >
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-auto rounded-[16px] object-contain"
+                  />
+                </div>
+              {:else if project.frame === "web"}
+                <!-- Minimal browser frame for landscape web UI -->
+                <div
+                  class="flex h-full w-full flex-col overflow-hidden rounded-xl border border-white/15 bg-[#12141c] shadow-2xl transition-transform duration-500 ease-out group-hover:scale-[1.02] will-change-transform"
+                >
+                  <div class="flex items-center gap-1.5 border-b border-white/10 bg-[#181b24] px-3 py-2">
+                    <span class="h-2 w-2 rounded-full bg-rose-400/70"></span>
+                    <span class="h-2 w-2 rounded-full bg-amber-400/70"></span>
+                    <span class="h-2 w-2 rounded-full bg-emerald-400/70"></span>
+                    <span class="ml-2 font-mono text-[9px] text-slate-500">kinsysgrills.com</span>
+                  </div>
+                  <div class="flex-1 overflow-hidden bg-[#faf6f0]">
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      loading="lazy"
+                      decoding="async"
+                      class="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+              {:else}
+                <!-- Clean matted frame for ML / technical diagrams -->
+                <div
+                  class="flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-[#f8fafc] p-3 shadow-2xl transition-transform duration-500 ease-out group-hover:scale-[1.02] will-change-transform"
+                >
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-contain"
+                  />
+                </div>
+              {/if}
+
+              <!-- Top Badges -->
+              <div class="absolute top-4 left-4 right-4 flex items-center justify-between">
+                <span class="rounded-full border border-white/15 bg-[#07080b]/85 px-3 py-1 font-mono text-[11px] tracking-widest text-slate-200">
+                  {project.code} &middot; {project.year}
+                </span>
+                <span class="rounded-full border border-[#3b82f6]/40 bg-[#0d1629]/90 px-3 py-1 font-mono text-[11px] tracking-wider text-blue-300 uppercase">
+                  {project.category}
+                </span>
+              </div>
+            </div>
+
+            <div class="mt-5 flex items-start justify-between gap-4 px-1">
+              <div>
+                <h3 class="font-sans text-2xl font-bold tracking-tight text-[#f4f2ed] transition-colors duration-300 group-hover:text-[#3b82f6] md:text-3xl">
+                  {project.title}
+                </h3>
+                <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-400">
+                  {project.description}
+                </p>
+              </div>
+              <span
+                class="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-slate-300 transition-all duration-300 group-hover:border-[#3b82f6] group-hover:bg-[#3b82f6] group-hover:text-white"
+              >
+                <i class="fa-solid fa-arrow-right -rotate-45 text-xs transition-transform duration-300 group-hover:rotate-0"></i>
+              </span>
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-2 px-1">
+              {#each project.techStack as tech}
+                <span class="font-mono text-[11px] tracking-wide text-slate-500">
+                  #{tech}
+                </span>
+              {/each}
+            </div>
+          </button>
+        </article>
+      {/each}
     </div>
   </div>
 </section>
 
-<!-- Project Modal Overlay -->
-{#if isModalOpen && selectedProject}
-  <!-- svelte-ignore a11y-click-events-have-key-events -->
-  <!-- svelte-ignore a11y-no-static-element-interactions -->
+<!-- Editorial Case Study Modal -->
+{#if selectedProject}
+  <!-- svelte-ignore a11y_click_events_have_key_events -->
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm transition-opacity duration-300"
-    on:click={closeModal}
+    transition:fade={{ duration: 200 }}
+    onclick={closeModal}
+    class="fixed inset-0 z-[100] flex items-center justify-center bg-[#07080b]/85 p-4 backdrop-blur-xl md:p-8"
   >
     <div
-      class="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-[#0b0d0f] border border-blue-900/30 rounded-2xl shadow-2xl flex flex-col"
-      on:click|stopPropagation
+      transition:scale={{ start: 0.96, duration: 240 }}
+      onclick={(e) => e.stopPropagation()}
+      class="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-y-auto rounded-3xl border border-white/15 bg-[#0d1017] shadow-2xl"
     >
-      <button
-        aria-label="Close Modal"
-        on:click={closeModal}
-        class="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 bg-black/50 hover:bg-blue-600 outline-none rounded-full flex items-center justify-center text-white transition-colors z-20"
+      <div
+        class="relative flex h-[320px] w-full shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br {selectedProject.stageBg} p-6 md:h-[420px] md:p-8"
       >
-        <i class="fa-solid fa-xmark text-xl"></i>
-      </button>
-
-      <div class="w-full aspect-3/2 relative">
         <img
           src={selectedProject.image}
           alt={selectedProject.title}
-          class="w-full h-full object-contain rounded-t-2xl"
+          class="max-h-full max-w-full rounded-xl object-contain shadow-2xl {selectedProject.frame === 'diagram'
+            ? 'bg-[#f8fafc] p-3'
+            : ''}"
         />
-        <div
-          class="absolute inset-0 bg-gradient-to-t from-[#0b0d0f] to-transparent"
-        ></div>
+
+        <button
+          type="button"
+          onclick={closeModal}
+          aria-label="Close case study"
+          class="absolute top-5 right-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#07080b]/80 text-white transition-colors hover:border-[#3b82f6] hover:bg-[#3b82f6]"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
 
-      <div
-        class="px-6 py-8 sm:px-12 sm:py-10 flex flex-col -mt-20 relative z-10"
-      >
-        <span
-          class="text-blue-500 font-bold tracking-widest uppercase text-sm mb-2"
-          >{selectedProject.category}</span
-        >
-        <h3 class="text-4xl sm:text-5xl font-bold text-white mb-6">
-          {selectedProject.title}
-        </h3>
+      <div class="flex flex-col gap-6 p-6 md:p-10">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+          <div>
+            <span class="font-mono text-xs tracking-[0.2em] text-[#3b82f6] uppercase">
+              Case Study {selectedProject.code} &mdash; {selectedProject.category}
+            </span>
+            <h3 class="mt-2 font-sans text-3xl font-bold text-[#f4f2ed] md:text-5xl">
+              {selectedProject.title}
+            </h3>
+          </div>
+          <span class="font-mono text-sm text-slate-400 tabular-nums">
+            {selectedProject.year}
+          </span>
+        </div>
 
-        <p class="text-gray-300 text-lg sm:text-xl leading-relaxed mb-8">
-          {selectedProject.description}
-        </p>
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+          <div>
+            <h4 class="font-mono text-xs tracking-[0.18em] text-slate-500 uppercase">
+              Overview
+            </h4>
+            <p class="mt-2.5 text-base leading-relaxed text-slate-300">
+              {selectedProject.description}
+            </p>
+          </div>
+          <div>
+            <h4 class="font-mono text-xs tracking-[0.18em] text-slate-500 uppercase">
+              System Architecture
+            </h4>
+            <p class="mt-2.5 text-base leading-relaxed text-slate-300">
+              {selectedProject.architecture}
+            </p>
+          </div>
+        </div>
 
-        <div class="flex flex-col">
-          <span class="text-white font-semibold mb-4 text-xl">Technologies</span
-          >
-          <div class="flex flex-wrap gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
+          <div class="flex flex-wrap gap-2">
             {#each selectedProject.techStack as tech}
-              <span
-                class="px-4 py-2 bg-[#040a0f] border border-slate-700 hover:border-blue-500 hover:text-white transition-colors rounded-full text-slate-300 text-sm font-medium"
-              >
+              <span class="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 font-mono text-xs text-slate-200">
                 {tech}
               </span>
             {/each}
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick={() => stepModal(-1)}
+              class="rounded-full border border-white/15 px-4 py-2 font-mono text-xs text-slate-300 transition-colors hover:border-[#3b82f6] hover:text-white"
+            >
+              &larr; Prev
+            </button>
+            <button
+              type="button"
+              onclick={() => stepModal(1)}
+              class="rounded-full border border-white/15 px-4 py-2 font-mono text-xs text-slate-300 transition-colors hover:border-[#3b82f6] hover:text-white"
+            >
+              Next &rarr;
+            </button>
           </div>
         </div>
       </div>

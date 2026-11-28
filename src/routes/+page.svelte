@@ -1,52 +1,92 @@
-<script>
+<script lang="ts">
   import { onMount } from "svelte";
-  import { fade } from "svelte/transition";
+  import { fade, fly } from "svelte/transition";
   import Hero from "./Hero.svelte";
   import Projects from "./Projects.svelte";
   import Expertise from "./Expertise.svelte";
   import Experience from "./Experience.svelte";
   import Contact from "./Contact.svelte";
 
-  let isLoading = true;
+  let isLoading = $state(true);
+  let progress = $state(0);
 
   onMount(() => {
-    // Ensure the beautifully styled loading animation forces the viewer to focus before revealing the layout
-    setTimeout(() => {
-      isLoading = false;
-    }, 1800);
+    const start = performance.now();
+    const duration = 1100;
+    let rafId = 0;
+
+    const step = (now: number) => {
+      const elapsed = now - start;
+      const ratio = Math.min(elapsed / duration, 1);
+      // Ease out cubic
+      const eased = 1 - Math.pow(1 - ratio, 3);
+      progress = Math.round(eased * 100);
+
+      if (ratio < 1) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        setTimeout(() => {
+          isLoading = false;
+        }, 180);
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
   });
 </script>
 
 <svelte:head>
-  <title>Joshua Onu - Software Engineer</title>
-  <meta name="description" content="Portfolio of Joshua Onu" />
+  <title>Joshua Onu &mdash; Software Engineer</title>
+  <meta
+    name="description"
+    content="Portfolio of Joshua Onu &mdash; Software Engineer specializing in fullstack systems, mobile engineering, and secure financial architecture."
+  />
 </svelte:head>
 
 {#if isLoading}
-  <div out:fade={{ duration: 800 }} class="fixed inset-0 z-[100] bg-[#0b0d0f] flex flex-col items-center justify-center">
-    <div class="flex flex-col items-center">
-      <span class="text-6xl md:text-8xl font-extrabold text-white tracking-[0.2em] drop-shadow-lg animate-pulse">JO</span>
-      <div class="w-32 md:w-48 h-1 bg-slate-800 rounded-full mt-6 md:mt-8 overflow-hidden shadow-sm">
-        <div class="h-full bg-blue-500 rounded-full loading-bar"></div>
+  <div
+    out:fade={{ duration: 550 }}
+    class="fixed inset-0 z-[100] flex flex-col justify-between bg-[#07080b] px-6 py-8 md:px-14 md:py-12"
+  >
+    <div class="flex items-center justify-between font-mono text-xs tracking-[0.22em] text-slate-400 uppercase">
+      <span>Joshua Onu &mdash; Portfolio</span>
+      <span>Ed. 2026</span>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <div class="overflow-hidden">
+        <p
+          in:fly={{ y: 24, duration: 500 }}
+          class="font-sans text-4xl font-bold tracking-tight text-[#f4f2ed] md:text-6xl"
+        >
+          Engineering precision,
+          <span class="text-[#3b82f6]">crafted</span> for scale.
+        </p>
       </div>
+      <div class="h-px w-full bg-white/10 overflow-hidden">
+        <div
+          class="h-full bg-[#3b82f6] transition-all duration-75"
+          style="width: {progress}%"
+        ></div>
+      </div>
+    </div>
+
+    <div class="flex items-end justify-between">
+      <span class="font-mono text-xs tracking-[0.2em] text-slate-500 uppercase">
+        Loading WebGL &amp; Assets
+      </span>
+      <span class="font-mono text-4xl font-light tabular-nums text-[#f4f2ed] md:text-6xl">
+        {String(progress).padStart(2, "0")}%
+      </span>
     </div>
   </div>
 {/if}
 
-<section class="relative flex flex-col gap-20 lg:gap-32 flex-1 text-white pt-28 md:pt-36 pb-20">
+<div class="flex flex-col">
   <Hero />
   <Projects />
   <Expertise />
   <Experience />
   <Contact />
-</section>
-
-<style>
-  @keyframes load {
-    0% { width: 0%; }
-    100% { width: 100%; }
-  }
-  .loading-bar {
-    animation: load 1.6s cubic-bezier(0.7, 0, 0.3, 1) forwards;
-  }
-</style>
+</div>

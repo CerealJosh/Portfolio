@@ -1,34 +1,36 @@
-<script>
+<script lang="ts">
   import { onMount } from "svelte";
   import { base } from "$app/paths";
+  import { fly, fade } from "svelte/transition";
+  import { magnetic } from "$lib/actions/motion";
 
-  let activeSection = "home";
+  let activeSection = $state("home");
+  let isScrolled = $state(false);
+  let mobileOpen = $state(false);
+
+  const navItems = [
+    { id: "home", label: "Intro" },
+    { id: "projects", label: "Work" },
+    { id: "expertise", label: "Craft" },
+    { id: "experience", label: "Track" },
+    { id: "contact", label: "Contact" },
+  ];
 
   onMount(() => {
-    const sections = ["home", "projects", "expertise", "experience", "contact"];
-
     const handleScroll = () => {
-      let current = "";
-      // Calculate which section is highest up on the viewport but not invisible
-      sections.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          // Using 200px threshold to snap sections actively
-          if (rect.top <= 200) {
-            current = id;
-          }
+      isScrolled = window.scrollY > 36;
+      let current = "home";
+      for (const item of navItems) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top <= 240) {
+          current = item.id;
         }
-      });
-
-      if (current) {
-        activeSection = current;
       }
+      activeSection = current;
     };
 
-    window.addEventListener("scroll", handleScroll);
-    // Initial evaluation
     handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
@@ -37,71 +39,95 @@
 </script>
 
 <header
-  class="fixed top-0 left-0 right-0 z-50 bg-[#040a0f]/80 backdrop-blur-lg w-full pt-4 pb-4 border-b border-gray-800/50 shadow-sm transition-colors duration-500"
+  class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 {isScrolled
+    ? 'bg-[#07080b]/80 backdrop-blur-xl border-b border-white/10 py-3.5'
+    : 'bg-transparent py-6'}"
 >
   <nav
-    class="max-w-screen-xl mx-auto flex flex-col md:flex-row items-center justify-center gap-6 md:gap-16 px-4"
+    class="mx-auto flex max-w-7xl items-center justify-between px-6 md:px-12"
   >
-    <!-- Centered Logo -->
+    <!-- Monogram -->
     <a
       href="{base}/"
-      class="flex items-center group transition-transform duration-300 hover:-translate-y-1"
+      use:magnetic={{ strength: 0.2 }}
+      class="group flex items-baseline gap-1 font-sans text-2xl font-bold tracking-tight text-[#f4f2ed]"
     >
+      <span>JO</span>
       <span
-        class="text-3xl font-extrabold whitespace-nowrap text-white tracking-widest group-hover:text-blue-500 transition-colors"
-        >JO</span
+        class="text-[#3b82f6] transition-transform duration-300 group-hover:scale-125"
+        >.</span
       >
     </a>
 
-    <!-- Centered Inline Navigation -->
-    <ul
-      class="font-medium flex flex-wrap justify-center items-center gap-6 md:gap-8 border-t border-gray-800/80 md:border-t-0 pt-4 md:pt-0"
-    >
-      <li>
-        <a
-          href="#home"
-          class="block transition-colors duration-300 text-lg {activeSection ===
-          'home'
-            ? 'text-blue-500 font-bold scale-105'
-            : 'text-slate-300 hover:text-blue-500'}">Home</a
-        >
-      </li>
-      <li>
-        <a
-          href="#projects"
-          class="block transition-colors duration-300 text-lg {activeSection ===
-          'projects'
-            ? 'text-blue-500 font-bold scale-105'
-            : 'text-slate-300 hover:text-blue-500'}">Projects</a
-        >
-      </li>
-      <li>
-        <a
-          href="#expertise"
-          class="block transition-colors duration-300 text-lg {activeSection ===
-          'expertise'
-            ? 'text-blue-500 font-bold scale-105'
-            : 'text-slate-300 hover:text-blue-500'}">Expertise</a
-        >
-      </li>
-      <li>
-        <a
-          href="#experience"
-          class="block transition-colors duration-300 text-lg {activeSection ===
-          'experience'
-            ? 'text-blue-500 font-bold scale-105'
-            : 'text-slate-300 hover:text-blue-500'}">Experience</a
-        >
-      </li>
-      <li>
-        <a
-          href="#contact"
-          class="block transition-colors duration-300 text-lg {activeSection ===
-          'contact'
-            ? 'text-blue-500 font-bold scale-105'
-            : 'text-slate-300 hover:text-blue-500'}">Contact</a
-        >
-      </li>
+    <!-- Desktop Navigation -->
+    <ul class="hidden md:flex items-center gap-8">
+      {#each navItems as item, idx}
+        <li>
+          <a
+            href="#{item.id}"
+            use:magnetic={{ strength: 0.18 }}
+            class="group relative flex items-center gap-1.5 py-1 text-sm font-medium tracking-wide transition-colors duration-300 {activeSection ===
+            item.id
+              ? 'text-[#f4f2ed]'
+              : 'text-slate-400 hover:text-[#f4f2ed]'}"
+          >
+            <span>{item.label}</span>
+            <span
+              class="absolute bottom-0 left-0 h-px bg-[#3b82f6] transition-all duration-300 {activeSection ===
+              item.id
+                ? 'w-full'
+                : 'w-0 group-hover:w-full'}"
+            ></span>
+          </a>
+        </li>
+      {/each}
     </ul>
+
+    <!-- Mobile Menu Trigger -->
+    <button
+      type="button"
+      onclick={() => (mobileOpen = !mobileOpen)}
+      class="flex md:hidden items-center gap-2 rounded-full border border-white/15 px-4 py-2 font-mono text-xs tracking-widest text-[#f4f2ed] uppercase"
+      aria-label="Toggle navigation"
+    >
+      <span>{mobileOpen ? "Close" : "Menu"}</span>
+    </button>
   </nav>
 </header>
+
+{#if mobileOpen}
+  <div
+    transition:fade={{ duration: 220 }}
+    class="fixed inset-0 z-40 flex flex-col justify-between bg-[#07080b]/95 px-8 pt-28 pb-12 backdrop-blur-2xl md:hidden"
+  >
+    <ul class="flex flex-col gap-6">
+      {#each navItems as item, idx}
+        <li in:fly={{ y: 16, delay: idx * 50, duration: 300 }}>
+          <a
+            href="#{item.id}"
+            onclick={() => (mobileOpen = false)}
+            class="flex items-baseline gap-4 font-sans text-5xl font-bold text-[#f4f2ed] hover:text-[#3b82f6] transition-colors"
+          >
+            <span class="font-mono text-xs text-[#3b82f6]">0{idx + 1}</span>
+            <span>{item.label}</span>
+          </a>
+        </li>
+      {/each}
+    </ul>
+
+    <div
+      class="flex flex-col gap-3 border-t border-white/10 pt-6 font-mono text-xs text-slate-400"
+    >
+      <a href="mailto:onujoshua@outlook.com" class="hover:text-white"
+        >onujoshua@outlook.com</a
+      >
+      <a
+        href="{base}/Joshua Menayo Onu - Resume.pdf"
+        download
+        class="text-[#3b82f6]"
+      >
+        Download Resume &darr;
+      </a>
+    </div>
+  </div>
+{/if}

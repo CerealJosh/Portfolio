@@ -1,21 +1,39 @@
-<script>
+<script lang="ts">
   import { onMount } from "svelte";
   import { base } from "$app/paths";
   import headShot from "$lib/images/head-shot.jpg";
+  import { magnetic } from "$lib/actions/motion";
 
   const titles = [
     "Software Engineer",
     "Mobile Developer",
-    "Fullstack Developer",
+    "Fullstack Architect",
   ];
-  let currentTitle = "";
+  let currentTitle = $state(titles[0]);
   let titleIndex = 0;
-  let charIndex = 0;
-  let isDeleting = false;
+  let charIndex = titles[0].length;
+  let isDeleting = true;
+
+  // 3D tilt state for portrait frame
+  let tiltX = $state(0);
+  let tiltY = $state(0);
+
+  function handlePortraitMove(e: MouseEvent) {
+    const target = e.currentTarget as HTMLElement;
+    const rect = target.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    tiltX = -y * 12;
+    tiltY = x * 12;
+  }
+
+  function resetPortraitTilt() {
+    tiltX = 0;
+    tiltY = 0;
+  }
 
   onMount(() => {
-    /** @type {any} */
-    let timeout;
+    let timeout: ReturnType<typeof setTimeout>;
     function type() {
       const fullTitle = titles[titleIndex];
 
@@ -27,73 +45,129 @@
         charIndex++;
       }
 
-      let typeSpeed = isDeleting ? 40 : 100;
-
+      let speed = isDeleting ? 38 : 85;
       if (!isDeleting && currentTitle === fullTitle) {
-        typeSpeed = 2500; // Pause at end of word
+        speed = 2400;
         isDeleting = true;
       } else if (isDeleting && currentTitle === "") {
         isDeleting = false;
         titleIndex = (titleIndex + 1) % titles.length;
-        typeSpeed = 400; // Pause before typing new word
+        speed = 350;
       }
 
-      timeout = setTimeout(type, typeSpeed);
+      timeout = setTimeout(type, speed);
     }
-    type();
 
+    timeout = setTimeout(type, 1800);
     return () => clearTimeout(timeout);
   });
 </script>
 
 <section
   id="home"
-  class="flex flex-col md:flex-row w-fit py-20 lg:py-32 px-8 lg:px-32 lg:pr-[15vw] bg-[#040a0f]/80 backdrop-blur-lg rounded-br-[4rem]"
+  class="relative flex min-h-[88vh] flex-col justify-center pt-28 pb-16 md:pt-36"
 >
   <div
-    class="w-full md:w-48 lg:w-64 lg:mr-24 justify-self-start font-semibold flex flex-col items-center md:items-start space-y-8 md:space-y-12 lg:space-y-16 mb-12 md:mb-0"
+    class="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-6 md:px-12 lg:grid-cols-12 lg:gap-10"
   >
-    <div
-      class="w-32 h-32 lg:w-48 lg:h-48 rounded-full overflow-hidden border-4 border-orange-500 shadow-2xl shrink-0"
-    >
-      <img src={headShot} alt="Onu Joshua" class="w-full h-full object-cover" />
-    </div>
-
-    <div
-      class="flex flex-row md:flex-col space-x-6 md:space-x-0 md:space-y-12 lg:space-y-16 items-center md:items-start text-center md:text-left"
-    >
-      <span class="text-base leading-relaxed text-gray-300 wrap-break-word"
-        >Software Engineer specializing in fullstack development and secure
-        financial systems.</span
+    <!-- Left / Editorial Headline Column -->
+    <div class="flex flex-col lg:col-span-8">
+      <div
+        class="mb-6 flex items-center gap-3 font-mono text-xs tracking-[0.22em] text-slate-400 uppercase"
       >
-      <i
-        class="fa-solid fa-arrow-down text-4xl lg:text-7xl -rotate-45 text-blue-500"
-      ></i>
-    </div>
-  </div>
+        <span class="h-px w-8 bg-[#3b82f6]"></span>
+        <span>Portfolio</span>
+      </div>
 
-  <div class="flex flex-col mt-4 md:mt-0">
-    <span
-      class="text-5xl md:text-8xl lg:text-9xl font-semibold mb-4 lg:mb-8 tracking-tighter"
-      style="line-height: 1.1;"
-      >Joshua<br />Onu<span class="text-blue-500">.</span></span
-    >
-    <span
-      class="text-3xl md:text-3xl lg:text-4xl text-blue-500 font-semibold mb-8 lg:mb-12 h-[32px] md:h-[40px] lg:h-[48px] flex items-center"
-    >
-      {currentTitle}<span
-        class="animate-pulse border-r-[3px] md:border-r-4 border-blue-500 h-[80%] ml-[2px]"
-      ></span>
-    </span>
-    <a
-      href="{base}/Joshua Menayo Onu - Resume.pdf"
-      download
-      class="mt-6 md:mt-12 px-8 py-3 lg:px-12 lg:py-4 w-fit border-2 border-blue-500 text-blue-500 hover:bg-blue-500 hover:text-white rounded-full transition-colors text-lg lg:text-xl font-semibold flex items-center gap-4 group/btn"
-    >
-      <span>Download Resume</span>
-      <i
-        class="fa-solid fa-download group-hover/btn:-translate-y-1 transition-transform duration-300"
-      ></i>
-    </a>
+      <h1
+        class="font-sans text-[3.6rem] leading-[0.92] font-bold tracking-tight text-[#f4f2ed] sm:text-[5.2rem] md:text-[6.8rem] lg:text-[7.5rem]"
+      >
+        Joshua
+        <br />
+        <span class="font-sans font-bold tracking-tight text-[#f4f2ed]">
+          Onu<span class="text-[#3b82f6]">.</span>
+        </span>
+      </h1>
+
+      <div class="mt-7 flex items-center gap-4">
+        <span
+          class="font-mono text-xs tracking-[0.18em] text-[#3b82f6] uppercase"
+        >
+          [Role]
+        </span>
+        <p
+          class="flex items-center text-xl font-medium text-slate-200 md:text-2xl lg:text-3xl"
+        >
+          <span>{currentTitle}</span>
+          <span
+            class="ml-1 inline-block h-6 w-[2px] animate-pulse bg-[#3b82f6] md:h-7"
+          ></span>
+        </p>
+      </div>
+
+      <p
+        class="mt-6 max-w-xl text-base leading-relaxed text-slate-400 md:text-lg"
+      >
+        Software engineer specializing in fullstack development, mobile
+        applications, and resilient financial systems built for speed and
+        bank-grade security.
+      </p>
+
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        <a
+          href="#projects"
+          use:magnetic={{ strength: 0.22 }}
+          data-cursor="EXPLORE"
+          class="group inline-flex items-center gap-3 rounded-full bg-[#f4f2ed] px-7 py-3.5 text-sm font-semibold tracking-wide text-[#07080b] transition-colors duration-300 hover:bg-[#3b82f6] hover:text-white"
+        >
+          <span>Selected Work</span>
+          <i
+            class="fa-solid fa-arrow-down-right -rotate-45 transition-transform duration-300 group-hover:rotate-0"
+          ></i>
+        </a>
+
+        <a
+          href="{base}/Joshua Menayo Onu - Resume.pdf"
+          download
+          use:magnetic={{ strength: 0.22 }}
+          class="group inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/[0.03] px-7 py-3.5 text-sm font-semibold tracking-wide text-[#f4f2ed] backdrop-blur-md transition-all duration-300 hover:border-[#3b82f6] hover:text-[#3b82f6]"
+        >
+          <span>Download Resume</span>
+          <i
+            class="fa-solid fa-download text-xs transition-transform duration-300 group-hover:translate-y-0.5"
+          ></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Right / Interactive 3D-Tilt Editorial Portrait -->
+    <div class="flex justify-start lg:col-span-4 lg:justify-end">
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div
+        onmousemove={handlePortraitMove}
+        onmouseleave={resetPortraitTilt}
+        data-cursor="3D"
+        class="group relative w-full max-w-[320px] rounded-2xl border border-white/10 bg-[#0d1017]/80 p-3 backdrop-blur-xl transition-transform duration-200 ease-out"
+        style="transform: perspective(900px) rotateX({tiltX}deg) rotateY({tiltY}deg);"
+      >
+        <div class="relative aspect-[4/5] w-full overflow-hidden rounded-xl">
+          <img
+            src={headShot}
+            alt="Joshua Onu"
+            class="h-full w-full object-cover grayscale-[15%] transition-all duration-500 group-hover:scale-105 group-hover:grayscale-0"
+          />
+          <div
+            class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07080b]/80 via-transparent to-transparent"
+          ></div>
+        </div>
+
+        <div
+          class="mt-3 flex items-center justify-between px-1 font-mono text-[11px] text-slate-400"
+        >
+          <span>JOSHUA M. ONU</span>
+          <span class="text-[#3b82f6]">4+ YRS EXP</span>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
