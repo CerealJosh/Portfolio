@@ -188,7 +188,6 @@
                   <img
                     src={project.image}
                     alt={project.title}
-                    loading="lazy"
                     decoding="async"
                     class="h-full w-auto rounded-[16px] object-contain"
                   />
@@ -208,7 +207,6 @@
                     <img
                       src={project.image}
                       alt={project.title}
-                      loading="lazy"
                       decoding="async"
                       class="h-full w-full object-cover object-top"
                     />
@@ -222,7 +220,6 @@
                   <img
                     src={project.image}
                     alt={project.title}
-                    loading="lazy"
                     decoding="async"
                     class="h-full w-full object-contain"
                   />
